@@ -1,0 +1,1177 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#1a1a2e" />
+  <meta name="description" content="Hander - Reserva tu masaje de forma fácil y rápida" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Hander" />
+  <title>Hander – Masajes</title>
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" href="icons/icon-192.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d14;
+      --surface: #16162a;
+      --surface2: #1e1e38;
+      --gold: #c9a96e;
+      --gold-light: #e8c88a;
+      --gold-dim: rgba(201,169,110,0.15);
+      --text: #f0ede8;
+      --text-muted: #8a8490;
+      --accent: #7b6fa0;
+      --danger: #e07070;
+      --success: #6dbf8a;
+      --radius: 16px;
+      --radius-sm: 8px;
+    }
+
+    * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── INSTALL BANNER ─────────────────────── */
+    #install-banner {
+      display: none;
+      position: fixed; top: 0; left: 0; right: 0; z-index: 9999;
+      background: linear-gradient(135deg, var(--gold), #a07840);
+      color: #0d0d14;
+      padding: 12px 20px;
+      font-size: 13px;
+      font-weight: 500;
+      align-items: center;
+      gap: 12px;
+      animation: slideDown .4s ease;
+    }
+    #install-banner.show { display: flex; }
+    #install-banner button {
+      background: #0d0d14;
+      color: var(--gold);
+      border: none;
+      padding: 6px 14px;
+      border-radius: 20px;
+      font-size: 12px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-left: auto;
+    }
+    #install-banner .close-btn {
+      background: none;
+      color: #0d0d14;
+      margin-left: 0;
+      font-size: 18px;
+      padding: 0 4px;
+    }
+
+    /* ── HEADER ─────────────────────────────── */
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(13,13,20,0.92);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(201,169,110,0.12);
+      padding: 16px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 26px;
+      font-weight: 300;
+      letter-spacing: 4px;
+      color: var(--gold);
+      text-transform: uppercase;
+    }
+    .logo span { font-style: italic; font-weight: 600; }
+
+    .header-nav { display: flex; gap: 4px; }
+    .nav-btn {
+      background: none; border: none; color: var(--text-muted);
+      padding: 8px; border-radius: 10px; cursor: pointer;
+      font-size: 20px; transition: all .2s;
+      position: relative;
+    }
+    .nav-btn:hover, .nav-btn.active { color: var(--gold); background: var(--gold-dim); }
+    .nav-btn .badge {
+      position: absolute; top: 4px; right: 4px;
+      background: var(--gold); color: #0d0d14;
+      font-size: 9px; font-weight: 700;
+      width: 16px; height: 16px;
+      border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    }
+
+    /* ── TABS ───────────────────────────────── */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid rgba(201,169,110,0.1);
+      background: var(--surface);
+      position: sticky; top: 65px; z-index: 90;
+    }
+    .tab {
+      flex: 1; padding: 14px 8px;
+      background: none; border: none;
+      color: var(--text-muted);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 12px; font-weight: 500;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .25s;
+    }
+    .tab.active {
+      color: var(--gold);
+      border-bottom-color: var(--gold);
+    }
+
+    /* ── VIEWS ──────────────────────────────── */
+    .view { display: none; padding: 24px 20px 100px; max-width: 480px; margin: 0 auto; }
+    .view.active { display: block; }
+
+    /* ── HERO ───────────────────────────────── */
+    .hero {
+      text-align: center;
+      padding: 32px 0 28px;
+      position: relative;
+    }
+    .hero::before {
+      content: '';
+      position: absolute; top: 0; left: 50%; transform: translateX(-50%);
+      width: 200px; height: 200px;
+      background: radial-gradient(circle, rgba(201,169,110,0.12) 0%, transparent 70%);
+      pointer-events: none;
+    }
+    .hero-icon { font-size: 52px; margin-bottom: 12px; }
+    .hero h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 38px; font-weight: 300;
+      letter-spacing: 2px;
+      line-height: 1.1;
+      color: var(--text);
+      margin-bottom: 8px;
+    }
+    .hero h1 em { color: var(--gold); font-style: italic; }
+    .hero p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+
+    /* ── SECTION TITLE ──────────────────────── */
+    .section-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 11px;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--gold);
+      margin-bottom: 14px;
+      padding-left: 2px;
+    }
+
+    /* ── MASSAGE CARDS ──────────────────────── */
+    .massage-grid { display: flex; flex-direction: column; gap: 12px; margin-bottom: 28px; }
+
+    .massage-card {
+      background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.1);
+      border-radius: var(--radius);
+      padding: 18px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative;
+      overflow: hidden;
+    }
+    .massage-card::before {
+      content: '';
+      position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+      background: var(--gold);
+      transform: scaleY(0);
+      transform-origin: bottom;
+      transition: transform .25s;
+      border-radius: 0 2px 2px 0;
+    }
+    .massage-card:hover, .massage-card.selected {
+      border-color: rgba(201,169,110,0.4);
+      background: var(--surface2);
+      transform: translateY(-1px);
+    }
+    .massage-card.selected::before { transform: scaleY(1); }
+
+    .card-header { display: flex; align-items: center; gap: 14px; }
+    .card-emoji { font-size: 28px; }
+    .card-info { flex: 1; }
+    .card-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 600;
+      color: var(--text); margin-bottom: 2px;
+    }
+    .card-sub { font-size: 12px; color: var(--text-muted); }
+    .card-price {
+      font-size: 15px; font-weight: 500;
+      color: var(--gold);
+    }
+    .card-check {
+      width: 22px; height: 22px;
+      border: 2px solid rgba(201,169,110,0.3);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 11px;
+      transition: all .2s;
+    }
+    .massage-card.selected .card-check {
+      background: var(--gold); border-color: var(--gold); color: #0d0d14;
+    }
+    .card-desc {
+      font-size: 13px; color: var(--text-muted);
+      margin-top: 10px; padding-top: 10px;
+      border-top: 1px solid rgba(255,255,255,0.05);
+      line-height: 1.5; display: none;
+    }
+    .massage-card.selected .card-desc { display: block; }
+
+    /* ── FORM ───────────────────────────────── */
+    .form-group { margin-bottom: 18px; }
+    label {
+      display: block;
+      font-size: 11px; letter-spacing: 2px; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 8px;
+    }
+    input, select, textarea {
+      width: 100%; background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.15);
+      border-radius: var(--radius-sm);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      padding: 13px 16px;
+      outline: none;
+      transition: border-color .2s;
+      -webkit-appearance: none;
+    }
+    input:focus, select:focus, textarea:focus {
+      border-color: rgba(201,169,110,0.5);
+      box-shadow: 0 0 0 3px rgba(201,169,110,0.08);
+    }
+    select option { background: var(--surface); }
+    textarea { resize: none; height: 80px; }
+
+    /* ── TIME GRID ──────────────────────────── */
+    .time-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+    .time-btn {
+      background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.12);
+      border-radius: var(--radius-sm);
+      color: var(--text-muted);
+      font-size: 13px; font-weight: 500;
+      padding: 10px 6px;
+      cursor: pointer;
+      transition: all .2s;
+      text-align: center;
+    }
+    .time-btn:hover { border-color: rgba(201,169,110,0.35); color: var(--text); }
+    .time-btn.selected {
+      background: var(--gold-dim);
+      border-color: var(--gold);
+      color: var(--gold);
+    }
+    .time-btn.disabled {
+      opacity: 0.3; cursor: not-allowed;
+      text-decoration: line-through;
+    }
+
+    /* ── BUTTON ─────────────────────────────── */
+    .btn {
+      width: 100%; padding: 16px;
+      background: linear-gradient(135deg, var(--gold), #a07840);
+      border: none; border-radius: var(--radius);
+      color: #0d0d14;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px; font-weight: 600;
+      letter-spacing: 1px;
+      cursor: pointer;
+      transition: all .25s;
+      position: relative; overflow: hidden;
+    }
+    .btn::after {
+      content: '';
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg, rgba(255,255,255,0.15), transparent);
+      opacity: 0; transition: opacity .2s;
+    }
+    .btn:hover::after { opacity: 1; }
+    .btn:active { transform: scale(0.98); }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .btn-outline {
+      background: transparent;
+      border: 1px solid rgba(201,169,110,0.3);
+      color: var(--gold);
+      font-weight: 500;
+    }
+    .btn-outline:hover { background: var(--gold-dim); border-color: var(--gold); }
+    .btn-outline::after { display: none; }
+
+    /* ── SUMMARY CARD ───────────────────────── */
+    .summary-card {
+      background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.2);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .summary-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 8px 0;
+      border-bottom: 1px solid rgba(255,255,255,0.05);
+      font-size: 14px;
+    }
+    .summary-row:last-child { border-bottom: none; }
+    .summary-label { color: var(--text-muted); }
+    .summary-value { color: var(--text); font-weight: 500; text-align: right; }
+    .summary-total .summary-value { color: var(--gold); font-size: 18px; font-weight: 600; }
+
+    /* ── HISTORY ────────────────────────────── */
+    .history-empty {
+      text-align: center; padding: 60px 20px;
+      color: var(--text-muted);
+    }
+    .history-empty .empty-icon { font-size: 48px; margin-bottom: 16px; opacity: .4; }
+    .history-empty p { font-size: 14px; }
+
+    .booking-item {
+      background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.08);
+      border-radius: var(--radius);
+      padding: 18px;
+      margin-bottom: 12px;
+      position: relative;
+      transition: all .2s;
+    }
+    .booking-item:hover { border-color: rgba(201,169,110,0.2); }
+
+    .booking-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px; }
+    .booking-type {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 18px; font-weight: 600; color: var(--text);
+    }
+    .booking-status {
+      font-size: 11px; font-weight: 600; letter-spacing: 1px;
+      padding: 4px 10px; border-radius: 20px;
+      text-transform: uppercase;
+    }
+    .status-confirmed { background: rgba(109,191,138,0.15); color: var(--success); }
+    .status-pending { background: rgba(201,169,110,0.15); color: var(--gold); }
+    .status-cancelled { background: rgba(224,112,112,0.12); color: var(--danger); }
+
+    .booking-details { display: flex; gap: 16px; flex-wrap: wrap; }
+    .booking-detail { display: flex; align-items: center; gap: 6px; font-size: 13px; color: var(--text-muted); }
+
+    .booking-actions { display: flex; gap: 8px; margin-top: 14px; }
+    .btn-sm {
+      flex: 1; padding: 8px 12px; font-size: 12px;
+      border-radius: 8px; border: 1px solid rgba(201,169,110,0.25);
+      background: none; color: var(--text-muted); cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .2s;
+    }
+    .btn-sm:hover { color: var(--text); border-color: rgba(201,169,110,0.5); }
+    .btn-sm.danger:hover { color: var(--danger); border-color: var(--danger); }
+
+    /* ── NOTIFICATION ───────────────────────── */
+    .notif-settings { display: flex; flex-direction: column; gap: 14px; }
+    .notif-item {
+      display: flex; align-items: center; justify-content: space-between;
+      background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.08);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+    .notif-info { flex: 1; }
+    .notif-title { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+    .notif-sub { font-size: 12px; color: var(--text-muted); }
+
+    .toggle {
+      width: 44px; height: 24px;
+      background: rgba(255,255,255,0.1);
+      border-radius: 12px;
+      position: relative; cursor: pointer;
+      transition: background .25s;
+      flex-shrink: 0; margin-left: 16px;
+    }
+    .toggle::after {
+      content: '';
+      position: absolute; top: 3px; left: 3px;
+      width: 18px; height: 18px;
+      background: white; border-radius: 50%;
+      transition: transform .25s;
+    }
+    .toggle.on { background: var(--gold); }
+    .toggle.on::after { transform: translateX(20px); }
+
+    /* ── TOAST ──────────────────────────────── */
+    #toast {
+      position: fixed; bottom: 90px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: var(--surface2);
+      border: 1px solid rgba(201,169,110,0.25);
+      color: var(--text);
+      padding: 12px 20px;
+      border-radius: 30px;
+      font-size: 14px;
+      white-space: nowrap;
+      opacity: 0;
+      transition: all .3s;
+      z-index: 9000;
+      pointer-events: none;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* ── BOTTOM NAV ─────────────────────────── */
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; right: 0;
+      background: rgba(22,22,42,0.95);
+      backdrop-filter: blur(20px);
+      border-top: 1px solid rgba(201,169,110,0.1);
+      display: flex;
+      padding: 8px 0 max(8px, env(safe-area-inset-bottom));
+      z-index: 100;
+    }
+    .bnav-btn {
+      flex: 1; display: flex; flex-direction: column;
+      align-items: center; gap: 4px;
+      padding: 8px 4px;
+      background: none; border: none;
+      color: var(--text-muted);
+      font-size: 10px; font-weight: 500;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      cursor: pointer; transition: color .2s;
+    }
+    .bnav-btn .bnav-icon { font-size: 22px; transition: transform .2s; }
+    .bnav-btn.active { color: var(--gold); }
+    .bnav-btn.active .bnav-icon { transform: scale(1.15); }
+
+    /* ── MODAL ──────────────────────────────── */
+    .modal-overlay {
+      position: fixed; inset: 0; z-index: 500;
+      background: rgba(0,0,0,0.8);
+      display: none; align-items: flex-end;
+      animation: fadeIn .2s;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      width: 100%; background: var(--surface);
+      border-radius: 24px 24px 0 0;
+      padding: 24px 20px 40px;
+      animation: slideUp .3s ease;
+    }
+    .modal-handle {
+      width: 40px; height: 4px; background: rgba(255,255,255,0.15);
+      border-radius: 2px; margin: 0 auto 20px;
+    }
+    .modal-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 22px; font-weight: 600; margin-bottom: 16px;
+    }
+
+    /* ── STEP INDICATOR ─────────────────────── */
+    .steps { display: flex; align-items: center; gap: 8px; margin-bottom: 28px; }
+    .step {
+      flex: 1; height: 3px;
+      background: rgba(201,169,110,0.15);
+      border-radius: 2px;
+      transition: background .3s;
+    }
+    .step.done { background: var(--gold); }
+    .step.active { background: linear-gradient(90deg, var(--gold), rgba(201,169,110,0.4)); }
+
+    /* ── ANIMATIONS ─────────────────────────── */
+    @keyframes slideDown { from { transform: translateY(-100%); } to { transform: translateY(0); } }
+    @keyframes slideUp { from { transform: translateY(100%); } to { transform: translateY(0); } }
+    @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes pulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.04); } }
+
+    .pulse { animation: pulse 2s infinite; }
+
+    /* ── DIVIDER ────────────────────────────── */
+    .divider {
+      height: 1px; background: rgba(255,255,255,0.05);
+      margin: 24px 0;
+    }
+
+    /* ── PROFILE ────────────────────────────── */
+    .profile-avatar {
+      width: 80px; height: 80px;
+      background: linear-gradient(135deg, var(--gold), #a07840);
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 32px; margin: 0 auto 16px;
+    }
+    .profile-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 24px; font-weight: 600;
+      text-align: center; margin-bottom: 4px;
+    }
+    .profile-email { text-align: center; color: var(--text-muted); font-size: 13px; margin-bottom: 24px; }
+
+    .stat-row {
+      display: flex; gap: 12px; margin-bottom: 24px;
+    }
+    .stat-card {
+      flex: 1; background: var(--surface);
+      border: 1px solid rgba(201,169,110,0.1);
+      border-radius: var(--radius);
+      padding: 16px; text-align: center;
+    }
+    .stat-num {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px; font-weight: 600; color: var(--gold);
+    }
+    .stat-label { font-size: 11px; color: var(--text-muted); margin-top: 2px; }
+
+    /* ── CONFIRM SUCCESS ────────────────────── */
+    .success-screen { text-align: center; padding: 40px 0; }
+    .success-icon { font-size: 64px; margin-bottom: 16px; }
+    .success-screen h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 30px; font-weight: 300; margin-bottom: 8px;
+    }
+    .success-screen p { color: var(--text-muted); font-size: 14px; line-height: 1.6; }
+  </style>
+</head>
+<body>
+
+<!-- INSTALL BANNER -->
+<div id="install-banner">
+  <span>📲 Instala Hander en tu teléfono</span>
+  <button id="install-btn">Instalar</button>
+  <button class="close-btn" onclick="closeBanner()">×</button>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">Han<span>der</span></div>
+  <div class="header-nav">
+    <button class="nav-btn" onclick="showNotifModal()" title="Notificaciones">
+      🔔
+      <span class="badge" id="notif-badge" style="display:none">!</span>
+    </button>
+  </div>
+</header>
+
+<!-- TABS -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('home', this)">Inicio</button>
+  <button class="tab" onclick="switchTab('booking', this)">Reservar</button>
+  <button class="tab" onclick="switchTab('history', this)">Historial</button>
+  <button class="tab" onclick="switchTab('profile', this)">Perfil</button>
+</div>
+
+<!-- ══ HOME VIEW ══════════════════════════════ -->
+<div class="view active" id="view-home">
+  <div class="hero">
+    <div class="hero-icon pulse">🌿</div>
+    <h1>Bienestar<br><em>a tu medida</em></h1>
+    <p>Reserva tu masaje en minutos.<br>Relájate, nosotros nos encargamos.</p>
+  </div>
+
+  <p class="section-title">Nuestros Masajes</p>
+  <div class="massage-grid">
+    <div class="massage-card" onclick="quickBook('Relajante')">
+      <div class="card-header">
+        <span class="card-emoji">🌸</span>
+        <div class="card-info">
+          <div class="card-name">Masaje Relajante</div>
+          <div class="card-sub">60 min · Cuerpo completo</div>
+        </div>
+        <div class="card-price">$35.000</div>
+      </div>
+    </div>
+    <div class="massage-card" onclick="quickBook('Deportivo')">
+      <div class="card-header">
+        <span class="card-emoji">💪</span>
+        <div class="card-info">
+          <div class="card-name">Masaje Deportivo</div>
+          <div class="card-sub">75 min · Muscular profundo</div>
+        </div>
+        <div class="card-price">$42.000</div>
+      </div>
+    </div>
+    <div class="massage-card" onclick="quickBook('Terapéutico')">
+      <div class="card-header">
+        <span class="card-emoji">🩺</span>
+        <div class="card-info">
+          <div class="card-name">Masaje Terapéutico</div>
+          <div class="card-sub">60 min · Zona puntual</div>
+        </div>
+        <div class="card-price">$38.000</div>
+      </div>
+    </div>
+    <div class="massage-card" onclick="quickBook('Piedras Calientes')">
+      <div class="card-header">
+        <span class="card-emoji">🪨</span>
+        <div class="card-info">
+          <div class="card-name">Piedras Calientes</div>
+          <div class="card-sub">90 min · Relajación profunda</div>
+        </div>
+        <div class="card-price">$55.000</div>
+      </div>
+    </div>
+    <div class="massage-card" onclick="quickBook('Reflexología')">
+      <div class="card-header">
+        <span class="card-emoji">🦶</span>
+        <div class="card-info">
+          <div class="card-name">Reflexología</div>
+          <div class="card-sub">45 min · Pies y manos</div>
+        </div>
+        <div class="card-price">$28.000</div>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn" onclick="switchTab('booking', document.querySelectorAll('.tab')[1])">
+    Reservar Ahora →
+  </button>
+</div>
+
+<!-- ══ BOOKING VIEW ═══════════════════════════ -->
+<div class="view" id="view-booking">
+  <!-- Step 1: Select massage -->
+  <div id="step1">
+    <div class="steps">
+      <div class="step active"></div>
+      <div class="step"></div>
+      <div class="step"></div>
+    </div>
+    <p class="section-title">Selecciona tu masaje</p>
+    <div class="massage-grid" id="massage-select">
+      <div class="massage-card" data-type="Relajante" data-price="35000" data-dur="60" onclick="selectMassage(this)">
+        <div class="card-header">
+          <span class="card-emoji">🌸</span>
+          <div class="card-info">
+            <div class="card-name">Relajante</div>
+            <div class="card-sub">60 min</div>
+          </div>
+          <div class="card-price">$35.000</div>
+          <div class="card-check">✓</div>
+        </div>
+        <div class="card-desc">Técnica suave que libera tensiones y activa la circulación. Ideal para el estrés diario.</div>
+      </div>
+      <div class="massage-card" data-type="Deportivo" data-price="42000" data-dur="75" onclick="selectMassage(this)">
+        <div class="card-header">
+          <span class="card-emoji">💪</span>
+          <div class="card-info">
+            <div class="card-name">Deportivo</div>
+            <div class="card-sub">75 min</div>
+          </div>
+          <div class="card-price">$42.000</div>
+          <div class="card-check">✓</div>
+        </div>
+        <div class="card-desc">Presión profunda en grupos musculares. Recuperación y rendimiento atlético.</div>
+      </div>
+      <div class="massage-card" data-type="Terapéutico" data-price="38000" data-dur="60" onclick="selectMassage(this)">
+        <div class="card-header">
+          <span class="card-emoji">🩺</span>
+          <div class="card-info">
+            <div class="card-name">Terapéutico</div>
+            <div class="card-sub">60 min</div>
+          </div>
+          <div class="card-price">$38.000</div>
+          <div class="card-check">✓</div>
+        </div>
+        <div class="card-desc">Trabaja zonas específicas con dolor o contracturas. Recomendado por kinesiólogos.</div>
+      </div>
+      <div class="massage-card" data-type="Piedras Calientes" data-price="55000" data-dur="90" onclick="selectMassage(this)">
+        <div class="card-header">
+          <span class="card-emoji">🪨</span>
+          <div class="card-info">
+            <div class="card-name">Piedras Calientes</div>
+            <div class="card-sub">90 min</div>
+          </div>
+          <div class="card-price">$55.000</div>
+          <div class="card-check">✓</div>
+        </div>
+        <div class="card-desc">Piedras volcánicas calientes que liberan la tensión muscular en profundidad.</div>
+      </div>
+      <div class="massage-card" data-type="Reflexología" data-price="28000" data-dur="45" onclick="selectMassage(this)">
+        <div class="card-header">
+          <span class="card-emoji">🦶</span>
+          <div class="card-info">
+            <div class="card-name">Reflexología</div>
+            <div class="card-sub">45 min</div>
+          </div>
+          <div class="card-price">$28.000</div>
+          <div class="card-check">✓</div>
+        </div>
+        <div class="card-desc">Puntos de presión en pies y manos que conectan con órganos internos.</div>
+      </div>
+    </div>
+    <button class="btn" id="btn-step1" disabled onclick="goStep(2)">Continuar →</button>
+  </div>
+
+  <!-- Step 2: Date & Time & Info -->
+  <div id="step2" style="display:none">
+    <div class="steps">
+      <div class="step done"></div>
+      <div class="step active"></div>
+      <div class="step"></div>
+    </div>
+    <p class="section-title">Fecha y hora</p>
+    <div class="form-group">
+      <label>Fecha</label>
+      <input type="date" id="booking-date" onchange="loadTimes()" />
+    </div>
+    <div class="form-group">
+      <label>Horario disponible</label>
+      <div class="time-grid" id="time-grid"></div>
+    </div>
+    <div class="divider"></div>
+    <p class="section-title">Tus datos</p>
+    <div class="form-group">
+      <label>Nombre completo</label>
+      <input type="text" id="booking-name" placeholder="Ej: María González" oninput="validateStep2()" />
+    </div>
+    <div class="form-group">
+      <label>Teléfono</label>
+      <input type="tel" id="booking-phone" placeholder="+56 9 xxxx xxxx" oninput="validateStep2()" />
+    </div>
+    <div class="form-group">
+      <label>Notas (opcional)</label>
+      <textarea id="booking-notes" placeholder="Alergias, zonas a evitar, etc."></textarea>
+    </div>
+    <div style="display:flex;gap:10px;">
+      <button class="btn btn-outline" style="flex:1" onclick="goStep(1)">← Volver</button>
+      <button class="btn" style="flex:2" id="btn-step2" disabled onclick="goStep(3)">Revisar →</button>
+    </div>
+  </div>
+
+  <!-- Step 3: Confirm -->
+  <div id="step3" style="display:none">
+    <div class="steps">
+      <div class="step done"></div>
+      <div class="step done"></div>
+      <div class="step active"></div>
+    </div>
+    <p class="section-title">Confirma tu reserva</p>
+    <div class="summary-card" id="summary-content"></div>
+    <button class="btn" onclick="confirmBooking()">✓ Confirmar Reserva</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="goStep(2)">← Editar</button>
+  </div>
+
+  <!-- Success -->
+  <div id="step-success" style="display:none">
+    <div class="success-screen">
+      <div class="success-icon">✨</div>
+      <h2>¡Reserva Confirmada!</h2>
+      <p>Te esperamos en Hander.<br>Recibirás un recordatorio antes de tu cita.</p>
+    </div>
+    <div class="summary-card" id="success-summary"></div>
+    <button class="btn" onclick="newBooking()">Nueva Reserva</button>
+    <button class="btn btn-outline" style="margin-top:10px" onclick="switchTab('history', document.querySelectorAll('.tab')[2])">
+      Ver Historial
+    </button>
+  </div>
+</div>
+
+<!-- ══ HISTORY VIEW ════════════════════════════ -->
+<div class="view" id="view-history">
+  <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px;">
+    <p class="section-title" style="margin:0">Mis Reservas</p>
+    <select id="filter-status" onchange="renderHistory()" style="width:auto;padding:6px 12px;font-size:13px;">
+      <option value="all">Todas</option>
+      <option value="confirmed">Confirmadas</option>
+      <option value="pending">Pendientes</option>
+      <option value="cancelled">Canceladas</option>
+    </select>
+  </div>
+  <div id="history-list"></div>
+</div>
+
+<!-- ══ PROFILE VIEW ════════════════════════════ -->
+<div class="view" id="view-profile">
+  <div class="profile-avatar">🧘</div>
+  <div class="profile-name" id="profile-name">Mi Perfil</div>
+  <div class="profile-email" id="profile-email">hander.masajes@email.com</div>
+
+  <div class="stat-row">
+    <div class="stat-card">
+      <div class="stat-num" id="stat-total">0</div>
+      <div class="stat-label">Reservas</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-fav">–</div>
+      <div class="stat-label">Favorito</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-num" id="stat-pts">0</div>
+      <div class="stat-label">Puntos</div>
+    </div>
+  </div>
+
+  <p class="section-title">Editar Perfil</p>
+  <div class="form-group">
+    <label>Nombre</label>
+    <input type="text" id="profile-name-input" placeholder="Tu nombre" oninput="saveProfile()" />
+  </div>
+  <div class="form-group">
+    <label>Email</label>
+    <input type="email" id="profile-email-input" placeholder="tu@email.com" oninput="saveProfile()" />
+  </div>
+  <div class="form-group">
+    <label>Teléfono</label>
+    <input type="tel" id="profile-phone-input" placeholder="+56 9 xxxx xxxx" oninput="saveProfile()" />
+  </div>
+
+  <div class="divider"></div>
+  <p class="section-title">Notificaciones</p>
+  <div class="notif-settings">
+    <div class="notif-item">
+      <div class="notif-info">
+        <div class="notif-title">Recordatorio de cita</div>
+        <div class="notif-sub">24 horas antes de tu masaje</div>
+      </div>
+      <div class="toggle on" id="notif-reminder" onclick="toggleNotif(this)"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-info">
+        <div class="notif-title">Confirmaciones</div>
+        <div class="notif-sub">Cuando se confirma tu reserva</div>
+      </div>
+      <div class="toggle on" id="notif-confirm" onclick="toggleNotif(this)"></div>
+    </div>
+    <div class="notif-item">
+      <div class="notif-info">
+        <div class="notif-title">Promociones</div>
+        <div class="notif-sub">Ofertas especiales y descuentos</div>
+      </div>
+      <div class="toggle" id="notif-promo" onclick="toggleNotif(this)"></div>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <button class="btn btn-outline" onclick="clearData()" style="border-color:rgba(224,112,112,0.3);color:var(--danger)">
+    Borrar todos mis datos
+  </button>
+</div>
+
+<!-- ══ NOTIF MODAL ════════════════════════════ -->
+<div class="modal-overlay" id="notif-modal" onclick="closeModal()">
+  <div class="modal" onclick="e=>e.stopPropagation()">
+    <div class="modal-handle"></div>
+    <div class="modal-title">Notificaciones</div>
+    <div id="notif-list">
+      <div style="text-align:center;padding:30px;color:var(--text-muted);">No hay notificaciones</div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ TOAST ══════════════════════════════════ -->
+<div id="toast"></div>
+
+<script>
+// ── STATE ────────────────────────────────────
+let state = {
+  bookings: JSON.parse(localStorage.getItem('hander_bookings') || '[]'),
+  profile: JSON.parse(localStorage.getItem('hander_profile') || '{}'),
+  notifs: JSON.parse(localStorage.getItem('hander_notifs') || '{"reminder":true,"confirm":true,"promo":false}'),
+  selected: { type: null, price: 0, dur: 0, date: null, time: null, name: '', phone: '', notes: '' }
+};
+
+const PRICES = { 'Relajante':35000,'Deportivo':42000,'Terapéutico':38000,'Piedras Calientes':55000,'Reflexología':28000 };
+const EMOJIS = { 'Relajante':'🌸','Deportivo':'💪','Terapéutico':'🩺','Piedras Calientes':'🪨','Reflexología':'🦶' };
+
+// ── TABS ─────────────────────────────────────
+function switchTab(id, el) {
+  document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('view-' + id).classList.add('active');
+  el.classList.add('active');
+  if (id === 'history') renderHistory();
+  if (id === 'profile') renderProfile();
+}
+
+// ── MASSAGE SELECTION ─────────────────────────
+function selectMassage(card) {
+  document.querySelectorAll('#massage-select .massage-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  state.selected.type = card.dataset.type;
+  state.selected.price = parseInt(card.dataset.price);
+  state.selected.dur = parseInt(card.dataset.dur);
+  document.getElementById('btn-step1').disabled = false;
+}
+
+function quickBook(type) {
+  switchTab('booking', document.querySelectorAll('.tab')[1]);
+  setTimeout(() => {
+    const card = document.querySelector(`#massage-select [data-type="${type}"]`);
+    if (card) selectMassage(card);
+  }, 100);
+}
+
+// ── STEPS ─────────────────────────────────────
+function goStep(n) {
+  ['step1','step2','step3','step-success'].forEach(s => {
+    document.getElementById(s).style.display = 'none';
+  });
+  document.getElementById('step' + n || 'step-success').style.display = 'block';
+  if (n === 2) {
+    setMinDate();
+    loadTimes();
+  }
+  if (n === 3) buildSummary();
+  window.scrollTo(0, 0);
+}
+
+function setMinDate() {
+  const d = document.getElementById('booking-date');
+  const today = new Date();
+  d.min = today.toISOString().split('T')[0];
+  if (!d.value) {
+    const tomorrow = new Date(today); tomorrow.setDate(today.getDate() + 1);
+    d.value = tomorrow.toISOString().split('T')[0];
+    loadTimes();
+  }
+}
+
+// ── TIMES ─────────────────────────────────────
+function loadTimes() {
+  const slots = ['09:00','10:00','11:00','12:00','14:00','15:00','16:00','17:00','18:00'];
+  const grid = document.getElementById('time-grid');
+  const dateVal = document.getElementById('booking-date').value;
+  const booked = state.bookings.filter(b => b.date === dateVal && b.status !== 'cancelled').map(b => b.time);
+
+  grid.innerHTML = slots.map(t => {
+    const isBusy = booked.includes(t);
+    const isSel = state.selected.time === t;
+    return `<button class="time-btn ${isBusy ? 'disabled' : ''} ${isSel && !isBusy ? 'selected' : ''}"
+      onclick="${isBusy ? '' : `selectTime('${t}', this)`}">${t}</button>`;
+  }).join('');
+  validateStep2();
+}
+
+function selectTime(t, el) {
+  document.querySelectorAll('.time-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  state.selected.time = t;
+  state.selected.date = document.getElementById('booking-date').value;
+  validateStep2();
+}
+
+function validateStep2() {
+  const name = document.getElementById('booking-name').value.trim();
+  const phone = document.getElementById('booking-phone').value.trim();
+  const ok = name.length > 1 && phone.length > 6 && state.selected.time && document.getElementById('booking-date').value;
+  document.getElementById('btn-step2').disabled = !ok;
+}
+
+// ── SUMMARY ───────────────────────────────────
+function buildSummary() {
+  const s = state.selected;
+  s.name = document.getElementById('booking-name').value.trim();
+  s.phone = document.getElementById('booking-phone').value.trim();
+  s.notes = document.getElementById('booking-notes').value.trim();
+  const dateStr = new Date(s.date + 'T12:00').toLocaleDateString('es-CL', {weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  const priceStr = s.price.toLocaleString('es-CL');
+  document.getElementById('summary-content').innerHTML = `
+    <div class="summary-row"><span class="summary-label">Servicio</span><span class="summary-value">${EMOJIS[s.type]} ${s.type}</span></div>
+    <div class="summary-row"><span class="summary-label">Duración</span><span class="summary-value">${s.dur} minutos</span></div>
+    <div class="summary-row"><span class="summary-label">Fecha</span><span class="summary-value">${dateStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Hora</span><span class="summary-value">${s.time} hrs</span></div>
+    <div class="summary-row"><span class="summary-label">Cliente</span><span class="summary-value">${s.name}</span></div>
+    <div class="summary-row"><span class="summary-label">Teléfono</span><span class="summary-value">${s.phone}</span></div>
+    ${s.notes ? `<div class="summary-row"><span class="summary-label">Notas</span><span class="summary-value">${s.notes}</span></div>` : ''}
+    <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value">$${priceStr}</span></div>
+  `;
+}
+
+// ── CONFIRM ───────────────────────────────────
+function confirmBooking() {
+  const s = state.selected;
+  const booking = {
+    id: Date.now(),
+    type: s.type,
+    price: s.price,
+    dur: s.dur,
+    date: s.date,
+    time: s.time,
+    name: s.name,
+    phone: s.phone,
+    notes: s.notes,
+    status: 'confirmed',
+    createdAt: new Date().toISOString()
+  };
+  state.bookings.unshift(booking);
+  localStorage.setItem('hander_bookings', JSON.stringify(state.bookings));
+
+  // Show success
+  ['step1','step2','step3'].forEach(s => document.getElementById(s).style.display='none');
+  document.getElementById('step-success').style.display = 'block';
+  const dateStr = new Date(booking.date + 'T12:00').toLocaleDateString('es-CL',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+  document.getElementById('success-summary').innerHTML = `
+    <div class="summary-row"><span class="summary-label">Servicio</span><span class="summary-value">${EMOJIS[booking.type]} ${booking.type}</span></div>
+    <div class="summary-row"><span class="summary-label">Fecha</span><span class="summary-value">${dateStr}</span></div>
+    <div class="summary-row"><span class="summary-label">Hora</span><span class="summary-value">${booking.time} hrs</span></div>
+    <div class="summary-row summary-total"><span class="summary-label">Total</span><span class="summary-value">$${booking.price.toLocaleString('es-CL')}</span></div>
+  `;
+  window.scrollTo(0,0);
+  showToast('🎉 ¡Reserva confirmada!');
+}
+
+function newBooking() {
+  state.selected = { type:null,price:0,dur:0,date:null,time:null,name:'',phone:'',notes:'' };
+  document.querySelectorAll('#massage-select .massage-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('booking-name').value = '';
+  document.getElementById('booking-phone').value = '';
+  document.getElementById('booking-notes').value = '';
+  document.getElementById('btn-step1').disabled = true;
+  goStep(1);
+}
+
+// ── HISTORY ───────────────────────────────────
+function renderHistory() {
+  const filter = document.getElementById('filter-status').value;
+  const list = document.getElementById('history-list');
+  let bookings = state.bookings;
+  if (filter !== 'all') bookings = bookings.filter(b => b.status === filter);
+  if (!bookings.length) {
+    list.innerHTML = `<div class="history-empty"><div class="empty-icon">📋</div><p>No hay reservas ${filter !== 'all' ? 'en esta categoría' : 'aún'}.<br>¡Reserva tu primer masaje!</p></div>`;
+    return;
+  }
+  list.innerHTML = bookings.map(b => {
+    const dateStr = new Date(b.date + 'T12:00').toLocaleDateString('es-CL',{weekday:'short',day:'numeric',month:'short'});
+    return `
+    <div class="booking-item" id="booking-${b.id}">
+      <div class="booking-header">
+        <div class="booking-type">${EMOJIS[b.type] || '💆'} ${b.type}</div>
+        <span class="booking-status status-${b.status}">${b.status === 'confirmed' ? 'Confirmada' : b.status === 'pending' ? 'Pendiente' : 'Cancelada'}</span>
+      </div>
+      <div class="booking-details">
+        <div class="booking-detail">📅 ${dateStr}</div>
+        <div class="booking-detail">🕐 ${b.time} hrs</div>
+        <div class="booking-detail">⏱ ${b.dur} min</div>
+        <div class="booking-detail">💰 $${b.price.toLocaleString('es-CL')}</div>
+      </div>
+      <div class="booking-detail" style="margin-top:6px;font-size:13px;color:var(--text-muted)">👤 ${b.name} · 📞 ${b.phone}</div>
+      ${b.status !== 'cancelled' ? `
+      <div class="booking-actions">
+        <button class="btn-sm danger" onclick="cancelBooking(${b.id})">✕ Cancelar</button>
+        <button class="btn-sm" onclick="rebook(${b.id})">↺ Repetir</button>
+      </div>` : ''}
+    </div>`;
+  }).join('');
+}
+
+function cancelBooking(id) {
+  const b = state.bookings.find(x => x.id === id);
+  if (b) { b.status = 'cancelled'; localStorage.setItem('hander_bookings', JSON.stringify(state.bookings)); renderHistory(); showToast('Reserva cancelada'); }
+}
+
+function rebook(id) {
+  const b = state.bookings.find(x => x.id === id);
+  if (b) {
+    quickBook(b.type);
+    setTimeout(() => {
+      document.getElementById('booking-name').value = b.name;
+      document.getElementById('booking-phone').value = b.phone;
+    }, 300);
+  }
+}
+
+// ── PROFILE ───────────────────────────────────
+function renderProfile() {
+  const p = state.profile;
+  document.getElementById('profile-name-input').value = p.name || '';
+  document.getElementById('profile-email-input').value = p.email || '';
+  document.getElementById('profile-phone-input').value = p.phone || '';
+  document.getElementById('profile-name').textContent = p.name || 'Mi Perfil';
+  document.getElementById('profile-email').textContent = p.email || 'hander.masajes@email.com';
+
+  const confirmed = state.bookings.filter(b => b.status === 'confirmed');
+  document.getElementById('stat-total').textContent = state.bookings.length;
+  document.getElementById('stat-pts').textContent = confirmed.length * 10;
+
+  // Favorite type
+  const types = {};
+  state.bookings.forEach(b => { types[b.type] = (types[b.type]||0)+1; });
+  const fav = Object.entries(types).sort((a,b)=>b[1]-a[1])[0];
+  document.getElementById('stat-fav').textContent = fav ? EMOJIS[fav[0]] : '–';
+
+  // Notif toggles
+  document.getElementById('notif-reminder').className = 'toggle' + (state.notifs.reminder ? ' on':'');
+  document.getElementById('notif-confirm').className = 'toggle' + (state.notifs.confirm ? ' on':'');
+  document.getElementById('notif-promo').className = 'toggle' + (state.notifs.promo ? ' on':'');
+}
+
+function saveProfile() {
+  state.profile.name = document.getElementById('profile-name-input').value;
+  state.profile.email = document.getElementById('profile-email-input').value;
+  state.profile.phone = document.getElementById('profile-phone-input').value;
+  localStorage.setItem('hander_profile', JSON.stringify(state.profile));
+  document.getElementById('profile-name').textContent = state.profile.name || 'Mi Perfil';
+  document.getElementById('profile-email').textContent = state.profile.email || 'hander.masajes@email.com';
+}
+
+function toggleNotif(el) {
+  el.classList.toggle('on');
+  const key = el.id.replace('notif-','');
+  state.notifs[key] = el.classList.contains('on');
+  localStorage.setItem('hander_notifs', JSON.stringify(state.notifs));
+  showToast(el.classList.contains('on') ? '🔔 Notificación activada' : '🔕 Notificación desactivada');
+}
+
+function clearData() {
+  if (!confirm('¿Eliminar todos tus datos?')) return;
+  localStorage.clear();
+  state.bookings = []; state.profile = {};
+  showToast('✓ Datos eliminados');
+  renderProfile();
+}
+
+// ── MODAL ─────────────────────────────────────
+function showNotifModal() { document.getElementById('notif-modal').classList.add('open'); }
+function closeModal() { document.getElementById('notif-modal').classList.remove('open'); }
+
+// ── TOAST ─────────────────────────────────────
+let toastTimer;
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2800);
+}
+
+// ── PWA INSTALL ───────────────────────────────
+let deferredPrompt;
+window.addEventListener('beforeinstallprompt', e => {
+  e.preventDefault(); deferredPrompt = e;
+  document.getElementById('install-banner').classList.add('show');
+});
+document.getElementById('install-btn').addEventListener('click', async () => {
+  if (!deferredPrompt) return;
+  deferredPrompt.prompt();
+  const { outcome } = await deferredPrompt.userChoice;
+  if (outcome === 'accepted') closeBanner();
+  deferredPrompt = null;
+});
+function closeBanner() { document.getElementById('install-banner').classList.remove('show'); }
+
+// ── SERVICE WORKER ────────────────────────────
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('sw.js').catch(() => {});
+}
+
+// ── INIT ──────────────────────────────────────
+renderProfile();
+</script>
+</body>
+</html>
